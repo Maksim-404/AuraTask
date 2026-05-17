@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Главная - AuraTask</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="navbar">
+        <h1>AuraTask</h1>
+        <div class="user-menu">
+            <span>Привет, <b>{{ user.username }}</b>!</span>
+            <a href="/logout" class="btn-logout">Выйти</a>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <h2>Твои задачи</h2>
+        <div class="tasks-box">
+            <p>Здесь будут отображаться твои задачи.</p>
+        </div>
+    </main>
+</body>
+</html>
