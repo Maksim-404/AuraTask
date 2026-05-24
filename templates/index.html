@@ -2,23 +2,59 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Главная - AuraTask</title>
+    <title>AuraTask - Планер</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <header class="navbar">
-        <h1>AuraTask</h1>
+    <header class="navbar glass-panel">
+        <h1>AURA WEEKLY</h1>
         <div class="user-menu">
-            <span>Привет, <b>{{ user.username }}</b>!</span>
+            <span>{{ user.username }}</span>
+            <a href="/profile" class="btn" style="padding: 10px 20px; width: auto;">Профиль</a>
             <a href="/logout" class="btn-logout">Выйти</a>
         </div>
     </header>
 
-    <main class="main-content">
-        <h2>Твои задачи</h2>
-        <div class="tasks-box">
-            <p>Здесь будут отображаться твои задачи.</p>
+    <main class="tweek-board">
+        {% for day in days %}
+        <div class="tweek-column glass-panel">
+            <h3 class="day-title">{{ day }}</h3>
+            
+            <ul class="task-list">
+                {% for task in tasks if task.day == day %}
+                <li class="task-item">
+                    {% if task.is_done %}
+                        <span class="task-text done">{{ task.title }}</span>
+                    {% else %}
+                        <span class="task-text">{{ task.title }}</span>
+                    {% endif %}
+                    
+                    <div class="task-actions">
+                        <a href="/complete_task/{{ task.id }}" class="btn-icon btn-success">✔</a>
+                        <a href="/delete_task/{{ task.id }}" class="btn-icon btn-danger">✖</a>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+
+            <form action="/add_task" method="POST" class="add-task-inline">
+                <input type="hidden" name="day" value="{{ day }}">
+                <input type="text" name="title" required placeholder="+ Добавить задачу..." autocomplete="off">
+            </form>
         </div>
+        {% endfor %}
     </main>
+
+    <div class="glass-panel token-box" style="margin: 20px auto; max-width: 600px; text-align: center; padding: 20px; border-radius: 20px;">
+        <h2>Связь с Telegram</h2>
+        {% if token %}
+            <div class="token-display" style="font-size: 24px;">{{ token }}</div>
+            <p style="color: var(--text-muted);">Отправь код боту</p>
+        {% else %}
+            <form action="/generate_token" method="POST" style="margin-top: 15px;">
+                <button type="submit" class="btn" style="width: auto; padding: 10px 30px;">Получить код привязки</button>
+            </form>
+        {% endif %}
+    </div>
 </body>
 </html>

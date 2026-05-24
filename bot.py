@@ -30,6 +30,7 @@ class LinkState(StatesGroup):
 async def start(message: types.Message):
     await message.answer("Привет! Выбери действие на клавиатуре ниже.", reply_markup=main_kb)
 
+
 @dp.message(F.text == "Мои задачи")
 async def get_tasks(message: types.Message):
     response = requests.get(f"{API_URL}/tasks?telegram_id={message.from_user.id}")
@@ -38,12 +39,17 @@ async def get_tasks(message: types.Message):
     if data.get("status") == "success":
         tasks = data.get("tasks", [])
         if not tasks:
-            await message.answer("У тебя пока нет задач.")
+            await message.answer("У тебя пока нет добавленных задач.")
         else:
-            text = "\n".join([f"{'[x]' if t['is_done'] else '[ ]'} {t['title']}" for t in tasks])
-            await message.answer(f"Твои задачи:\n{text}")
+            text = "Твои задачи:\n\n"
+            for i, t in enumerate(tasks, start=1):
+                status = "✅" if t['is_done'] else "❌"
+                text += f"{i}. {status} {t['title']}\n"
+            
+            await message.answer(text)
     else:
-        await message.answer(data.get("message", "Сначала привяжи аккаунт."))
+        await message.answer(data.get("message", "Сначала привяжи аккаунт на сайте!"))
+
 
 @dp.message(F.text == "Отвязать аккаунт")
 async def unlink_account(message: types.Message):

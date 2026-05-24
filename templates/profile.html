@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Профиль - AuraTask</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="form-container">
+        <h2>Настройки профиля</h2>
+        <form action="/profile" method="POST">
+            <div class="input-group">
+                <label for="username">Новый логин:</label>
+                <input type="text" id="username" name="username" value="{{ user.username }}">
+            </div>
+            <div class="input-group">
+                <label for="password">Новый пароль:</label>
+                <input type="password" id="password" name="password" placeholder="Оставь пустым, чтобы не менять">
+            </div>
+            <button type="submit" class="btn">Сохранить</button>
+        </form>
+        <p class="link-text"><a href="/">Вернуться назад</a></p>
+    </div>
+</body>
+</html>

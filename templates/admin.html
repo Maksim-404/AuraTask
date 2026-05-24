@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Админка - AuraTask</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="main-content">
+        <h2>Панель администратора</h2>
+        <div class="tasks-box">
+            <ul style="list-style: none; padding: 0;">
+            {% for u in users %}
+                <li style="display: flex; justify-content: space-between; background: #1e293b; padding: 10px; margin-bottom: 10px; border-radius: 5px;">
+                    <span>ID: {{ u.id }} | Логин: {{ u.username }} | ТГ: {{ u.telegram_id }}</span>
+                    {% if u.username != 'admin' %}
+                        <a href="/delete_user/{{ u.id }}" class="btn-logout" style="padding: 5px 10px;">Удалить</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+            </ul>
+        </div>
+        <p style="text-align: center;"><a href="/" style="color: #818cf8;">Вернуться на сайт</a></p>
+    </main>
+</body>
+</html>
