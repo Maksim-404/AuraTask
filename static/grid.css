@@ -1,0 +1,129 @@
+/* Сетка планера */
+.tweek-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 40px;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+}
+
+.col-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 2px solid var(--header-line);
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+}
+
+.date-num {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.day-name {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+/* Список задач */
+.task-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+}
+
+.task-item {
+    border-bottom: 1px solid var(--line-color);
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: var(--transition);
+}
+
+.task-item:hover {
+    background-color: var(--hover-bg);
+}
+
+.task-text {
+    font-size: 14px;
+    color: var(--text-main);
+    flex: 1;
+    cursor: pointer;
+}
+
+.task-text.done {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.task-actions {
+    opacity: 0;
+    display: flex;
+    gap: 8px;
+    transition: opacity 0.2s ease;
+}
+
+.task-item:hover .task-actions {
+    opacity: 1;
+}
+
+.action-btn {
+    text-decoration: none;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.action-btn:hover {
+    color: var(--text-main);
+}
+
+/* Поле добавления задачи (Скрытое) */
+.add-task-form input {
+    width: 100%;
+    min-height: 40px;
+    border: none;
+    border-bottom: 1px solid var(--line-color);
+    background: transparent;
+    color: var(--text-main);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: var(--transition);
+}
+
+.add-task-form input:focus {
+    border-bottom-color: var(--text-main);
+}
+
+.add-task-form input::placeholder {
+    color: transparent;
+    transition: color 0.2s ease;
+}
+
+.add-task-form:hover input::placeholder {
+    color: var(--text-muted);
+}
+
+/* Выходные и Когда-нибудь */
+.weekend-split {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+.someday-section {
+    grid-column: 1 / -1;
+    margin-top: 60px;
+    max-width: 300px;
+}

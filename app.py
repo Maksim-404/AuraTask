@@ -5,6 +5,8 @@ from flask import Flask, render_template, request, redirect, url_for, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from dotenv import load_dotenv
+from werkzeug.security import generate_password_hash, check_password_hash
+from flask import flash
 
 load_dotenv()
 
@@ -39,6 +41,7 @@ class LinkToken(db.Model):
 def load_user(user_id):
     return User.query.get(int(user_id))
 
+
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
@@ -46,7 +49,10 @@ def register():
         password = request.form.get('password')
         if User.query.filter_by(username=username).first():
             return "Пользователь уже существует"
-        new_user = User(username=username, password=password)
+        
+        hashed_password = generate_password_hash(password)
+        new_user = User(username=username, password=hashed_password)
+        
         db.session.add(new_user)
         db.session.commit()
         return redirect(url_for('login'))
@@ -57,12 +63,14 @@ def login():
     if request.method == 'POST':
         username = request.form.get('username')
         password = request.form.get('password')
-        user = User.query.filter_by(username=username, password=password).first()
-        if user:
+        user = User.query.filter_by(username=username).first()
+        
+        if user and check_password_hash(user.password, password):
             login_user(user)
             return redirect(url_for('index'))
         return "Неверный логин или пароль"
     return render_template('login.html')
+
 
 @app.route('/logout')
 @login_required
@@ -123,12 +131,20 @@ def profile():
     if request.method == 'POST':
         new_username = request.form.get('username')
         new_password = request.form.get('password')
-        if new_username:
+        
+        if new_username and new_username != current_user.username:
+            existing_user = User.query.filter_by(username=new_username).first()
+            if existing_user:
+                flash('Этот логин уже занят. Пожалуйста, выбери другой')
+                return redirect(url_for('profile'))
             current_user.username = new_username
+            
         if new_password:
-            current_user.password = new_password
+            current_user.password = generate_password_hash(new_password)
+            
         db.session.commit()
         return redirect(url_for('index'))
+        
     return render_template('profile.html', user=current_user)
 
 @app.route('/admin')
@@ -184,6 +200,24 @@ def api_unlink():
 
 with app.app_context():
     db.create_all()
+
+
+@app.errorhandler(404)
+def page_not_found(e):
+    return render_template('error.html', code=404, message="Страница не найдена"), 404
+
+@app.errorhandler(500)
+def internal_server_error(e):
+    return render_template('error.html', code=500, message="Внутренняя ошибка сервера"), 500
+
+@app.errorhandler(401)
+def unauthorized(e):
+    return render_template('error.html', code=401, message="Требуется авторизация"), 401
+
+@app.errorhandler(403)
+def forbidden(e):
+    return render_template('error.html', code=403, message="Доступ запрещен"), 403
+
 
 if __name__ == '__main__':
     app.run(debug=True)

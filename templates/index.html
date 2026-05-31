@@ -2,59 +2,140 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>AuraTask - Планер</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>AuraTask</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='grid.css') }}">
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'light'
+        document.documentElement.setAttribute('data-theme', savedTheme)
+    </script>
 </head>
 <body>
-    <header class="navbar glass-panel">
-        <h1>AURA WEEKLY</h1>
-        <div class="user-menu">
-            <span>{{ user.username }}</span>
-            <a href="/profile" class="btn" style="padding: 10px 20px; width: auto;">Профиль</a>
-            <a href="/logout" class="btn-logout">Выйти</a>
+    <header class="header">
+        <h1>Май 2026</h1>
+        <div class="controls">
+            <button id="theme-btn" class="icon-btn" title="Сменить тему">🌓</button>
+            <a href="/profile" class="icon-btn" title="Профиль">👤</a>
+            <a href="/logout" class="icon-btn" title="Выйти">🚪</a>
         </div>
     </header>
 
-    <main class="tweek-board">
-        {% for day in days %}
-        <div class="tweek-column glass-panel">
-            <h3 class="day-title">{{ day }}</h3>
-            
+    <main class="tweek-grid">
+        {% set weekdays = [('18 мая', 'Пн', 'Понедельник'), ('19 мая', 'Вт', 'Вторник'), ('20 мая', 'Ср', 'Среда'), ('21 мая', 'Чт', 'Четверг'), ('22 мая', 'Пт', 'Пятница')] %}
+        
+        {% for date, short_day, full_day in weekdays %}
+        <div class="column">
+            <div class="col-header">
+                <span class="date-num">{{ date }}</span>
+                <span class="day-name">{{ short_day }}</span>
+            </div>
             <ul class="task-list">
-                {% for task in tasks if task.day == day %}
+                {% for task in tasks if task.day == full_day %}
                 <li class="task-item">
-                    {% if task.is_done %}
-                        <span class="task-text done">{{ task.title }}</span>
-                    {% else %}
-                        <span class="task-text">{{ task.title }}</span>
-                    {% endif %}
-                    
+                    <span class="task-text {% if task.is_done %}done{% endif %}">{{ task.title }}</span>
                     <div class="task-actions">
-                        <a href="/complete_task/{{ task.id }}" class="btn-icon btn-success">✔</a>
-                        <a href="/delete_task/{{ task.id }}" class="btn-icon btn-danger">✖</a>
+                        <a href="/complete_task/{{ task.id }}" class="action-btn">✔</a>
+                        <a href="/delete_task/{{ task.id }}" class="action-btn">✖</a>
                     </div>
                 </li>
                 {% endfor %}
             </ul>
-
-            <form action="/add_task" method="POST" class="add-task-inline">
-                <input type="hidden" name="day" value="{{ day }}">
-                <input type="text" name="title" required placeholder="+ Добавить задачу..." autocomplete="off">
+            <form action="/add_task" method="POST" class="add-task-form">
+                <input type="hidden" name="day" value="{{ full_day }}">
+                <input type="text" name="title" placeholder="Добавить..." autocomplete="off">
             </form>
         </div>
         {% endfor %}
+
+        <div class="column weekend-split">
+            <div>
+                <div class="col-header">
+                    <span class="date-num">23 мая</span>
+                    <span class="day-name">Сб</span>
+                </div>
+                <ul class="task-list">
+                    {% for task in tasks if task.day == 'Суббота' %}
+                    <li class="task-item">
+                        <span class="task-text {% if task.is_done %}done{% endif %}">{{ task.title }}</span>
+                        <div class="task-actions">
+                            <a href="/complete_task/{{ task.id }}" class="action-btn">✔</a>
+                            <a href="/delete_task/{{ task.id }}" class="action-btn">✖</a>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <form action="/add_task" method="POST" class="add-task-form">
+                    <input type="hidden" name="day" value="Суббота">
+                    <input type="text" name="title" placeholder="Добавить..." autocomplete="off">
+                </form>
+            </div>
+
+            <div>
+                <div class="col-header">
+                    <span class="date-num">24 мая</span>
+                    <span class="day-name">Вс</span>
+                </div>
+                <ul class="task-list">
+                    {% for task in tasks if task.day == 'Воскресенье' %}
+                    <li class="task-item">
+                        <span class="task-text {% if task.is_done %}done{% endif %}">{{ task.title }}</span>
+                        <div class="task-actions">
+                            <a href="/complete_task/{{ task.id }}" class="action-btn">✔</a>
+                            <a href="/delete_task/{{ task.id }}" class="action-btn">✖</a>
+                        </div>
+                    </li>
+
+        {% endfor %}
+                </ul>
+                <form action="/add_task" method="POST" class="add-task-form">
+                    <input type="hidden" name="day" value="Воскресенье">
+                    <input type="text" name="title" placeholder="Добавить..." autocomplete="off">
+                </form>
+            </div>
+        </div>
+
+        <div class="column someday-section">
+            <div class="col-header">
+                <span class="date-num">Когда-нибудь</span>
+            </div>
+            <ul class="task-list">
+                {% for task in tasks if task.day == 'Когда-нибудь' %}
+                <li class="task-item" style="max-width: 300px;">
+                    <span class="task-text {% if task.is_done %}done{% endif %}">{{ task.title }}</span>
+                    <div class="task-actions">
+                        <a href="/complete_task/{{ task.id }}" class="action-btn">✔</a>
+                        <a href="/delete_task/{{ task.id }}" class="action-btn">✖</a>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            <form action="/add_task" method="POST" class="add-task-form" style="max-width: 300px;">
+                <input type="hidden" name="day" value="Когда-нибудь">
+                <input type="text" name="title" placeholder="Добавить..." autocomplete="off">
+            </form>
+        </div>
     </main>
 
-    <div class="glass-panel token-box" style="margin: 20px auto; max-width: 600px; text-align: center; padding: 20px; border-radius: 20px;">
-        <h2>Связь с Telegram</h2>
+    <div style="margin-top: 60px; text-align: center;">
         {% if token %}
-            <div class="token-display" style="font-size: 24px;">{{ token }}</div>
-            <p style="color: var(--text-muted);">Отправь код боту</p>
+            <div style="font-size: 24px; font-weight: 700; letter-spacing: 2px;">{{ token }}</div>
+            <p style="color: var(--text-muted); font-size: 13px; margin-top: 8px;">Отправь этот код боту</p>
         {% else %}
-            <form action="/generate_token" method="POST" style="margin-top: 15px;">
-                <button type="submit" class="btn" style="width: auto; padding: 10px 30px;">Получить код привязки</button>
+            <form action="/generate_token" method="POST">
+                <button type="submit" style="background: transparent; border: 1px solid var(--line-color); color: var(--text-main); padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; transition: var(--transition);">Связать с Telegram</button>
             </form>
         {% endif %}
     </div>
+
+    <script>
+        const themeBtn = document.getElementById('theme-btn')
+        themeBtn.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme')
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark'
+            
+            document.documentElement.setAttribute('data-theme', newTheme)
+            localStorage.setItem('theme', newTheme)
+        })
+    </script>
 </body>
 </html>

@@ -3,23 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <title>Регистрация - AuraTask</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
 </head>
 <body>
-    <div class="form-container">
-        <h2>Регистрация в AuraTask</h2>
-        <form action="/register" method="POST">
-            <div class="input-group">
-                <label for="username">Логин:</label>
-                <input type="text" id="username" name="username" required>
-            </div>
-            <div class="input-group">
-                <label for="password">Пароль:</label>
-                <input type="password" id="password" name="password" required>
-            </div>
-            <button type="submit" class="btn">Зарегистрироваться</button>
-        </form>
-        <p class="link-text">Уже есть аккаунт? <a href="/login">Войти</a></p>
+    <div class="auth-wrapper">
+        <div class="auth-container">
+            <h2>Регистрация</h2>
+            <form action="/register" method="POST" class="auth-form">
+                <input type="text" name="username" class="auth-input" required placeholder="Придумай логин" autocomplete="off">
+                <input type="password" name="password" class="auth-input" required placeholder="Придумай пароль">
+                <button type="submit" class="auth-btn">Создать аккаунт</button>
+            </form>
+            <a href="/login" class="auth-link">Уже есть аккаунт? Войти</a>
+        </div>
     </div>
 </body>
-</html>
+</html> 

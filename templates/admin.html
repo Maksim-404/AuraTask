@@ -2,25 +2,85 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Админка - AuraTask</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Админка - Aura</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
+    <style>
+        .admin-wrapper {
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .user-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--line-color);
+            transition: var(--transition);
+        }
+
+        .user-card:hover {
+            background-color: var(--hover-bg);
+            padding-left: 10px;
+            padding-right: 10px;
+            border-radius: 8px;
+            border-bottom-color: transparent;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .user-details {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .btn-delete {
+            color: #ff3b30; /* Фирменный красный цвет Apple */
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: var(--transition);
+        }
+
+        .btn-delete:hover {
+            background: rgba(255, 59, 48, 0.1);
+        }
+    </style>
 </head>
 <body>
-    <main class="main-content">
-        <h2>Панель администратора</h2>
-        <div class="tasks-box">
-            <ul style="list-style: none; padding: 0;">
-            {% for u in users %}
-                <li style="display: flex; justify-content: space-between; background: #1e293b; padding: 10px; margin-bottom: 10px; border-radius: 5px;">
-                    <span>ID: {{ u.id }} | Логин: {{ u.username }} | ТГ: {{ u.telegram_id }}</span>
-                    {% if u.username != 'admin' %}
-                        <a href="/delete_user/{{ u.id }}" class="btn-logout" style="padding: 5px 10px;">Удалить</a>
-                    {% endif %}
-                </li>
-            {% endfor %}
-            </ul>
+    <header class="header">
+        <h1>Пользователи</h1>
+        <div class="controls">
+            <a href="/" class="icon-btn" title="Вернуться к планеру">◀</a>
         </div>
-        <p style="text-align: center;"><a href="/" style="color: #818cf8;">Вернуться на сайт</a></p>
+    </header>
+
+    <main class="admin-wrapper">
+        <div class="user-list">
+            {% for u in users %}
+            <div class="user-card">
+                <div class="user-info">
+                    <span class="user-name">{{ u.username }}</span>
+                    <span class="user-details">ID: {{ u.id }} | Telegram ID: {{ u.telegram_id or 'Не привязан' }}</span>
+                </div>
+                {% if u.username != 'admin' %}
+                    <a href="/delete_user/{{ u.id }}" class="btn-delete">Удалить</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
     </main>
 </body>
 </html>

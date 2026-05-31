@@ -3,23 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <title>Профиль - AuraTask</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
 </head>
 <body>
-    <div class="form-container">
-        <h2>Настройки профиля</h2>
-        <form action="/profile" method="POST">
-            <div class="input-group">
-                <label for="username">Новый логин:</label>
-                <input type="text" id="username" name="username" value="{{ user.username }}">
-            </div>
-            <div class="input-group">
-                <label for="password">Новый пароль:</label>
-                <input type="password" id="password" name="password" placeholder="Оставь пустым, чтобы не менять">
-            </div>
-            <button type="submit" class="btn">Сохранить</button>
-        </form>
-        <p class="link-text"><a href="/">Вернуться назад</a></p>
+    <header class="header">
+        <h1>Настройки</h1>
+        <div class="controls">
+            <a href="/" class="icon-btn" title="Вернуться к планеру">◀</a>
+            <a href="/logout" class="icon-btn" title="Выйти">🚪</a>
+        </div>
+    </header>
+
+    <div class="auth-wrapper" style="min-height: 40vh;">
+        <div class="auth-container">
+            <h2>Данные профиля</h2>
+            
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div style="color: #ff3b30; font-size: 14px; margin-bottom: 20px;">
+                        {% for message in messages %}
+                            <p>{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form action="/profile" method="POST" class="auth-form">
+                <input type="text" name="username" class="auth-input" value="{{ user.username }}" placeholder="Новый логин" autocomplete="off">
+                <input type="password" name="password" class="auth-input" placeholder="Новый пароль (оставь пустым, если не меняешь)">
+                <button type="submit" class="auth-btn">Сохранить изменения</button>
+            </form>
+        </div>
     </div>
 </body>
 </html>
